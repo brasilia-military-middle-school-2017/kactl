@@ -1,27 +1,27 @@
 /**
  * Author: Arthur Botelho
- * Description: KMP automaton
- * Time: O(N) build, O(N+M) sequential querying
- * Memory: O(N)
- * Status: tested
+ * Description: KMP automaton, with DFA and NFA versions. DFA requires
+ *  characters from 0 to A (exclusive).
+ * Time: O(N * A) DFA, O(N + M) amortized NFA, where M is the fed text
+ * Status: tested at Codeforces
 */
 
-struct KMP {
-	string P; int n; vector<int> nb;
-	KMP(string& p) : P(p), n((int)P.size()), nb(n+1) {
-		for(int k = 1; k < n; k++) nb[k+1] = nxt(nb[k], P[k]);
+template<class S> struct KMP_NFA {
+	int n; S p; vector<int> nb;
+	KMP_NFA(const S & s) : n(sz(s)), p(s), nb(n+1) {
+		rep(i,1,n)nb[i+1] = nxt(nb[i], p[i]);
 	}
-	int nxt(int i, char c){
-		for(; i; i = nb[i])if (i < n and P[i]==c)return i+1;
-		return P[0]==c;
+	template<class C> int nxt(int i, C c){
+		for(;i;i=nb[i])if (p[i]==c)return i+1;
+		return p[0] == c;
 	}
-	vector<vector<int>> dfa;
-    void build_dfa(){ // uses a-z
-		dfa.assign(n+1, vector<int>(26));
-        dfa[0][P[0]-'a'] = 1; 
-        for(int k = 1; k <= n; k++)
-            for(int c = 0; c < 26; c++)
-                if (k < n and P[k] == 'a'+c) dfa[k][c] = k+1;
-                else dfa[k][c] = dfa[nb[k]][c];
-    }
+};
+
+template<int A> struct KMP_DFA {
+	int n; vector<int> nb; vector<array<int, A>> dfa;
+	template<class S> KMP_DFA(const S & s): n(sz(s)), nb(n+1), dfa(n+1) {
+		rep(i,0,n+1)rep(c,0,A)
+			if (i == n || s[i] != c)dfa[i][c] = dfa[nb[i]][c];
+			else nb[i+1] = dfa[nb[i]][c], dfa[i][c] = i+1;
+	}
 };
